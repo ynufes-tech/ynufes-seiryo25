@@ -41,7 +41,7 @@ jobs:
           head=$(jq -r '.head.sha' <<<"$pr")
           files=$(gh api --paginate "$repo/pulls/$number/files" --slurp | jq 'add')
           # The initial reviewed security PR also installs this workflow. CI is required for it too.
-          if [[ "$number" != 141 ]] && ! jq -e 'length > 0 and all(.[]; .status != "renamed" and
+          if [[ "$number" != 142 ]] && ! jq -e 'length > 0 and all(.[]; .status != "renamed" and
               (.filename | IN("package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "yarn.lock", "package-lock.json", "cloudrun/Dockerfile")))' <<<"$files" >/dev/null; then
             echo "Non-dependency changes require a manual release."
             exit 0
@@ -117,8 +117,8 @@ jobs:
         env:
           IMAGE_REF: asia-northeast1-docker.pkg.dev/ynufes-hp-cloudrun/release/seiryo25@${{ steps.build.outputs.digest }}
         run: |
-          gcloud run services update hp-main --project=ynufes-hp-cloudrun --region=asia-northeast1 \
-            --container=seiryo25 --image="$IMAGE_REF" --quiet
+          gcloud --quiet run services update hp-main --project=ynufes-hp-cloudrun --region=asia-northeast1 \
+            --container=seiryo25 --image="$IMAGE_REF"
 
   cloudrun-staging:
     if: github.event_name == 'push'
