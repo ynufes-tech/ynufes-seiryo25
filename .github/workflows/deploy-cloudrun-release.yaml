@@ -119,3 +119,11 @@ jobs:
         run: |
           gcloud run services update hp-main --project=ynufes-hp-cloudrun --region=asia-northeast1 \
             --container=seiryo25 --image="$IMAGE_REF" --quiet
+
+  cloudrun-staging:
+    if: github.event_name == 'push'
+    needs: validate-release
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy-cloudrun-stg.yaml
